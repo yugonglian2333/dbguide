@@ -1,0 +1,687 @@
+{
+  "meta": {
+    "name": "图书馆",
+    "engine": "PostgreSQL",
+    "locations": [
+      "流通主库",
+      "馆藏档案库"
+    ],
+    "capturedAt": "2026-12-01"
+  },
+  "title": "图书馆 · 数据库导读",
+  "source": "虚构图书馆示例。结构、业务规则和盘点数据均为演示材料。",
+  "tables": [
+    {
+      "name": "books",
+      "title": "书目",
+      "group": "编目",
+      "scopeLabel": "馆藏档案库",
+      "qualifiedName": "catalog.books",
+      "purpose": "用书目编号查书名。",
+      "grain": "一种出版物的一张书目卡。",
+      "tip": "一张书目卡可以对应多本实体书。",
+      "planned": false,
+      "fields": [
+        {
+          "name": "book_id",
+          "type": "INTEGER",
+          "pk": true,
+          "required": true,
+          "dbComment": "书目编号"
+        },
+        {
+          "name": "title",
+          "type": "TEXT",
+          "pk": false,
+          "required": true,
+          "dbComment": "书名"
+        }
+      ],
+      "keys": [
+        {
+          "kind": "pk",
+          "cols": [
+            "book_id"
+          ],
+          "source": "library-schema.sql:1"
+        }
+      ],
+      "source": "library-schema.sql:1"
+    },
+    {
+      "name": "authors",
+      "title": "作者",
+      "group": "编目",
+      "scopeLabel": "馆藏档案库",
+      "qualifiedName": "catalog.authors",
+      "purpose": "用作者编号找姓名。",
+      "grain": "一位作者。",
+      "tip": "同名作者要用 author_id 区分。",
+      "planned": false,
+      "fields": [
+        {
+          "name": "author_id",
+          "type": "INTEGER",
+          "pk": true,
+          "required": true,
+          "dbComment": "作者编号"
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "pk": false,
+          "required": true,
+          "dbComment": "姓名"
+        }
+      ],
+      "keys": [
+        {
+          "kind": "pk",
+          "cols": [
+            "author_id"
+          ],
+          "source": "library-schema.sql:2"
+        }
+      ],
+      "source": "library-schema.sql:2"
+    },
+    {
+      "name": "credits",
+      "title": "著作署名",
+      "group": "编目",
+      "scopeLabel": "馆藏档案库",
+      "qualifiedName": "catalog.credits",
+      "purpose": "查一本书有哪些作者。",
+      "grain": "一位作者在一张书目卡上的署名。",
+      "tip": "一本书有多位作者时，连接署名表会得到多行。",
+      "planned": false,
+      "fields": [
+        {
+          "name": "credit_id",
+          "type": "INTEGER",
+          "pk": true,
+          "required": true,
+          "dbComment": "署名编号"
+        },
+        {
+          "name": "book_id",
+          "type": "INTEGER",
+          "pk": false,
+          "required": true,
+          "dbComment": "书目编号"
+        },
+        {
+          "name": "author_id",
+          "type": "INTEGER",
+          "pk": false,
+          "required": true,
+          "dbComment": "作者编号"
+        }
+      ],
+      "keys": [
+        {
+          "kind": "pk",
+          "cols": [
+            "credit_id"
+          ],
+          "source": "library-schema.sql:3"
+        }
+      ],
+      "source": "library-schema.sql:3"
+    },
+    {
+      "name": "copies",
+      "title": "馆藏副本",
+      "group": "馆藏",
+      "scopeLabel": "流通主库",
+      "qualifiedName": "circulation.copies",
+      "purpose": "用条码找到具体哪一本书。",
+      "grain": "一本可以借出的实体书。",
+      "tip": "查书名要拿 book_id 去馆藏档案库。",
+      "planned": false,
+      "fields": [
+        {
+          "name": "copy_id",
+          "type": "INTEGER",
+          "pk": true,
+          "required": true,
+          "dbComment": "副本编号"
+        },
+        {
+          "name": "book_id",
+          "type": "INTEGER",
+          "pk": false,
+          "required": true,
+          "dbComment": "书目编号"
+        },
+        {
+          "name": "barcode",
+          "type": "TEXT",
+          "pk": false,
+          "required": true,
+          "dbComment": "馆藏条码"
+        },
+        {
+          "name": "branch_id",
+          "type": "INTEGER",
+          "pk": false,
+          "required": true,
+          "dbComment": "分馆编号"
+        }
+      ],
+      "keys": [
+        {
+          "kind": "pk",
+          "cols": [
+            "copy_id"
+          ],
+          "source": "library-schema.sql:4"
+        },
+        {
+          "kind": "unique",
+          "cols": [
+            "barcode"
+          ],
+          "source": "library-schema.sql:4"
+        }
+      ],
+      "source": "library-schema.sql:4",
+      "rowCount": 1200,
+      "rowCountAsOf": "2026-12-01",
+      "rowCountSource": "library-rules.md:6"
+    },
+    {
+      "name": "readers",
+      "title": "读者",
+      "group": "借阅",
+      "scopeLabel": "流通主库",
+      "qualifiedName": "circulation.readers",
+      "purpose": "用读者编号查是谁借了书。",
+      "grain": "一份读者证对应的档案。",
+      "tip": "同名读者要用 reader_id 区分。",
+      "planned": false,
+      "fields": [
+        {
+          "name": "reader_id",
+          "type": "INTEGER",
+          "pk": true,
+          "required": true,
+          "dbComment": "读者编号"
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "pk": false,
+          "required": true,
+          "dbComment": "姓名"
+        }
+      ],
+      "keys": [
+        {
+          "kind": "pk",
+          "cols": [
+            "reader_id"
+          ],
+          "source": "library-schema.sql:5"
+        }
+      ],
+      "source": "library-schema.sql:5"
+    },
+    {
+      "name": "loans",
+      "title": "借阅记录",
+      "group": "借阅",
+      "scopeLabel": "流通主库",
+      "qualifiedName": "circulation.loans",
+      "purpose": "查谁借了哪本书，什么时候该还。",
+      "grain": "一本实体书的一次借阅。",
+      "tip": "returned_at 为空，说明这次还没还书。",
+      "planned": false,
+      "fields": [
+        {
+          "name": "loan_id",
+          "type": "INTEGER",
+          "pk": true,
+          "required": true,
+          "dbComment": "借阅编号"
+        },
+        {
+          "name": "reader_id",
+          "type": "INTEGER",
+          "pk": false,
+          "required": true,
+          "dbComment": "读者编号"
+        },
+        {
+          "name": "copy_id",
+          "type": "INTEGER",
+          "pk": false,
+          "required": true,
+          "dbComment": "副本编号"
+        },
+        {
+          "name": "borrowed_at",
+          "type": "TIMESTAMPTZ",
+          "pk": false,
+          "required": true,
+          "dbComment": "借出时间"
+        },
+        {
+          "name": "due_at",
+          "type": "TIMESTAMPTZ",
+          "pk": false,
+          "required": true,
+          "dbComment": "到期时间"
+        },
+        {
+          "name": "returned_at",
+          "type": "TIMESTAMPTZ",
+          "pk": false,
+          "required": false,
+          "dbComment": "归还时间"
+        }
+      ],
+      "keys": [
+        {
+          "kind": "pk",
+          "cols": [
+            "loan_id"
+          ],
+          "source": "library-schema.sql:6"
+        }
+      ],
+      "source": "library-schema.sql:6"
+    },
+    {
+      "name": "branches",
+      "title": "分馆",
+      "group": "馆藏",
+      "scopeLabel": "流通主库",
+      "qualifiedName": "circulation.branches",
+      "purpose": "查实体书登记在哪家分馆。",
+      "grain": "一家图书馆分馆。",
+      "tip": "分馆名称相同或改名时，看 branch_id。",
+      "planned": false,
+      "fields": [
+        {
+          "name": "branch_id",
+          "type": "INTEGER",
+          "pk": true,
+          "required": true,
+          "dbComment": "分馆编号"
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "pk": false,
+          "required": true,
+          "dbComment": "分馆名称"
+        }
+      ],
+      "keys": [
+        {
+          "kind": "pk",
+          "cols": [
+            "branch_id"
+          ],
+          "source": "library-schema.sql:7"
+        }
+      ],
+      "source": "library-schema.sql:7"
+    },
+    {
+      "name": "loan_events",
+      "title": "借阅流水",
+      "group": "借阅",
+      "scopeLabel": "流通主库",
+      "qualifiedName": "circulation.loan_events",
+      "purpose": "回看续借等操作发生的时间。",
+      "grain": "一次借阅上的一次操作。",
+      "tip": "需要上一次操作时，用 previous_event_id 查。",
+      "planned": false,
+      "fields": [
+        {
+          "name": "event_id",
+          "type": "INTEGER",
+          "pk": true,
+          "required": true,
+          "dbComment": "流水编号"
+        },
+        {
+          "name": "loan_id",
+          "type": "INTEGER",
+          "pk": false,
+          "required": true,
+          "dbComment": "借阅编号"
+        },
+        {
+          "name": "previous_event_id",
+          "type": "INTEGER",
+          "pk": false,
+          "required": false,
+          "dbComment": "上一条流水编号"
+        },
+        {
+          "name": "event_type",
+          "type": "TEXT",
+          "pk": false,
+          "required": true,
+          "dbComment": "操作类型",
+          "enumState": "check",
+          "enums": [
+            {
+              "value": "borrow",
+              "source": "library-schema.sql:8"
+            },
+            {
+              "value": "renew",
+              "source": "library-schema.sql:8"
+            },
+            {
+              "value": "return",
+              "source": "library-schema.sql:8"
+            }
+          ]
+        },
+        {
+          "name": "happened_at",
+          "type": "TIMESTAMPTZ",
+          "pk": false,
+          "required": true,
+          "dbComment": "发生时间"
+        }
+      ],
+      "keys": [
+        {
+          "kind": "pk",
+          "cols": [
+            "event_id"
+          ],
+          "source": "library-schema.sql:8"
+        }
+      ],
+      "source": "library-schema.sql:8"
+    },
+    {
+      "name": "overdue_reminder_plan",
+      "title": "逾期提醒计划",
+      "group": "到期提醒",
+      "scopeLabel": "流通主库",
+      "qualifiedName": "circulation.overdue_reminder_plan",
+      "purpose": "计划记一条没还的借阅该何时提醒。",
+      "grain": "一次借阅的一次计划提醒。",
+      "tip": "设计文档已规划，流通主库暂未建表。",
+      "planned": true,
+      "fields": [
+        {
+          "name": "reminder_id",
+          "type": "INTEGER",
+          "pk": true,
+          "required": true,
+          "dbComment": "提醒编号"
+        },
+        {
+          "name": "loan_id",
+          "type": "INTEGER",
+          "pk": false,
+          "required": true,
+          "dbComment": "借阅编号"
+        },
+        {
+          "name": "scheduled_at",
+          "type": "TIMESTAMPTZ",
+          "pk": false,
+          "required": true,
+          "dbComment": "计划提醒时间"
+        }
+      ],
+      "keys": [
+        {
+          "kind": "planned-pk",
+          "cols": [
+            "reminder_id"
+          ],
+          "source": "library-rules.md:4"
+        }
+      ],
+      "source": "library-rules.md:4"
+    }
+  ],
+  "edges": [
+    {
+      "from": "credits",
+      "to": "books",
+      "cols": [
+        "book_id"
+      ],
+      "refs": [
+        "book_id"
+      ],
+      "kind": "fk",
+      "source": "library-schema.sql:3"
+    },
+    {
+      "from": "credits",
+      "to": "authors",
+      "cols": [
+        "author_id"
+      ],
+      "refs": [
+        "author_id"
+      ],
+      "kind": "fk",
+      "source": "library-schema.sql:3"
+    },
+    {
+      "from": "copies",
+      "to": "books",
+      "cols": [
+        "book_id"
+      ],
+      "refs": [
+        "book_id"
+      ],
+      "kind": "logical",
+      "source": "library-rules.md:1",
+      "label": "副本查书目",
+      "note": "流通应用拿 book_id 去馆藏档案库查书目。"
+    },
+    {
+      "from": "loans",
+      "to": "readers",
+      "cols": [
+        "reader_id"
+      ],
+      "refs": [
+        "reader_id"
+      ],
+      "kind": "fk",
+      "source": "library-schema.sql:6"
+    },
+    {
+      "from": "loans",
+      "to": "copies",
+      "cols": [
+        "copy_id"
+      ],
+      "refs": [
+        "copy_id"
+      ],
+      "kind": "fk",
+      "source": "library-schema.sql:6"
+    },
+    {
+      "from": "copies",
+      "to": "branches",
+      "cols": [
+        "branch_id"
+      ],
+      "refs": [
+        "branch_id"
+      ],
+      "kind": "fk",
+      "source": "library-schema.sql:4",
+      "label": "副本所属分馆"
+    },
+    {
+      "from": "loan_events",
+      "to": "loans",
+      "cols": [
+        "loan_id"
+      ],
+      "refs": [
+        "loan_id"
+      ],
+      "kind": "fk",
+      "source": "library-schema.sql:8",
+      "label": "流水所属借阅"
+    },
+    {
+      "from": "loan_events",
+      "to": "loan_events",
+      "cols": [
+        "previous_event_id"
+      ],
+      "refs": [
+        "event_id"
+      ],
+      "kind": "documented",
+      "source": "library-rules.md:5",
+      "label": "上一条操作"
+    },
+    {
+      "from": "overdue_reminder_plan",
+      "to": "loans",
+      "cols": [
+        "loan_id"
+      ],
+      "refs": [
+        "loan_id"
+      ],
+      "kind": "planned",
+      "source": "library-rules.md:4",
+      "label": "对应的借阅"
+    }
+  ],
+  "guides": [
+    {
+      "id": "loan-title",
+      "title": "一次借阅怎么找到对应的书和读者？",
+      "summary": "从借阅单找读者。要查书名，先找实体书，再去档案库翻书目卡。",
+      "analogy": "借阅单上记着谁借的，以及是哪一本实体书。",
+      "source": "library-rules.md:1–2",
+      "steps": [
+        {
+          "table": "loans",
+          "text": "用 loan_id 找借阅单。记下副本号和读者号。",
+          "tip": "同一本实体书可以借出很多次。",
+          "focusCols": [
+            "loan_id",
+            "copy_id",
+            "reader_id"
+          ],
+          "field": "loan_id, copy_id, reader_id",
+          "source": "library-schema.sql:6"
+        },
+        {
+          "table": "copies",
+          "text": "用 copy_id 找到那本实体书。记下它的书目号 book_id。",
+          "tip": "两本同名的实体书也会有不同条码。",
+          "focusCols": [
+            "copy_id",
+            "barcode",
+            "book_id"
+          ],
+          "edge": 4,
+          "field": "copy_id, barcode, book_id",
+          "source": "library-rules.md:1"
+        },
+        {
+          "table": "books",
+          "text": "到馆藏档案库，用 book_id 找书目卡。书名在 title 里。",
+          "tip": "两个库由应用按编号对应。",
+          "focusCols": [
+            "book_id",
+            "title"
+          ],
+          "edge": 2,
+          "field": "book_id, title",
+          "source": "library-rules.md:1"
+        },
+        {
+          "table": "readers",
+          "text": "回到借阅单，用 reader_id 对上读者档案。",
+          "tip": "姓名可能重复，认人要看编号。",
+          "focusCols": [
+            "reader_id",
+            "name"
+          ],
+          "field": "reader_id, name",
+          "source": "library-rules.md:2"
+        }
+      ],
+      "answer": "从借阅单找读者。要查书名，先找实体书，再去档案库翻书目卡。"
+    },
+    {
+      "id": "overdue-loans",
+      "title": "超期未还的书怎么查、以后提醒计划记在哪？",
+      "summary": "在借阅单找已到期、还没还的书。提醒计划有设计，流通主库还没建表。",
+      "analogy": "把借阅单上的还书日期和现在对一下。",
+      "source": "library-rules.md:3–4",
+      "steps": [
+        {
+          "table": "loans",
+          "text": "找 due_at 早于查询时点的借阅。再留下 returned_at 为空的行。",
+          "tip": "已经归还的书，即使晚还，也不算现在超期未还。",
+          "focusCols": [
+            "due_at",
+            "returned_at",
+            "loan_id"
+          ],
+          "field": "due_at, returned_at, loan_id",
+          "source": "library-rules.md:3"
+        },
+        {
+          "table": "overdue_reminder_plan",
+          "text": "设计里用 loan_id 对上借阅单。scheduled_at 会记计划提醒时间。",
+          "tip": "这张表尚未建，先用借阅单查超期。",
+          "focusCols": [
+            "loan_id",
+            "scheduled_at"
+          ],
+          "edge": 8,
+          "field": "loan_id, scheduled_at",
+          "source": "library-rules.md:4"
+        }
+      ],
+      "answer": "在借阅单找已到期、还没还的书。提醒计划有设计，流通主库还没建表。"
+    }
+  ],
+  "glossary": {
+    "fields": {
+      "book_id": "书目编号，代表一种出版物。",
+      "copy_id": "实体书编号，代表具体一本书。"
+    },
+    "values": {}
+  },
+  "evidence": {
+    "library-schema.sql": {
+      "1": "catalog.books 以 book_id 为主键，title 为书名。",
+      "2": "catalog.authors 以 author_id 为主键。",
+      "3": "catalog.credits 的 book_id 和 author_id 分别引用 books 和 authors 的主键。",
+      "4": "circulation.copies 的 barcode 唯一，branch_id 引用 branches(branch_id)。",
+      "5": "circulation.readers 以 reader_id 为主键。",
+      "6": "circulation.loans 的 copy_id 和 reader_id 分别引用 copies 和 readers。due_at 必填，returned_at 可空。",
+      "7": "circulation.branches 以 branch_id 为主键。",
+      "8": "circulation.loan_events 的 loan_id 引用 loans(loan_id)。event_type 限为 borrow、renew、return。"
+    },
+    "library-rules.md": {
+      "1": "流通应用读取 copies.book_id，再到馆藏档案库查 books.book_id。数据库没有跨库外键。",
+      "2": "拿借阅单上的 reader_id 在流通主库查询读者档案。",
+      "3": "查当前超期未还：due_at 早于查询时点，且 returned_at 为空。",
+      "4": "逾期提醒计划拟按 loan_id 对应借阅单，记录 scheduled_at。同一次借阅可以安排多次提醒。示例盘点时尚未建表。",
+      "5": "应用可在 previous_event_id 记录这次借阅的上一条流水。首条留空。数据库未声明对应外键。",
+      "6": "示例盘点：流通主库的 copies 有 1200 行。"
+    }
+  }
+}
