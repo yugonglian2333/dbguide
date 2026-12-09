@@ -1,5 +1,7 @@
 <h1><img src="docs/logo.svg" width="28" height="28" alt=""> dbguide</h1>
 
+**简体中文** · [English](README.en.md)
+
 **把数据库结构做成一份新人能自己追查的导读。**
 
 给 Codex 或 Claude Code 一份 DDL、迁移、ORM 定义或已有查询，dbguide 会把可核实的表关系和业务说明放进一个可离线打开的 HTML。读者可以从「一次借阅怎么找到对应的书和读者？」出发，找到起始表、顺着连线查字段，再核对每一步的依据。
